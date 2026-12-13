@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rv64.info · Instruction table</title>
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+<main class="dataTables_wrapper">
+<div id="header">
+	<div id="properties" role="group" aria-label="Properties"></div><hr>
+	<div id="architectures" role="group" aria-label="Microarchitectures"></div><hr>
+	<div id="extensions" role="group" aria-label="ISA extensions"></div><hr>
+	<div id="conditions">
+		<select id="scope" aria-label="Scope"><option value="">All configurations</option><option value="focus">Highlights</option><option value="v">RVV only</option><option value="scalar">Scalar and system</option><option value="config">VTYPE and masks</option><option value="wide">VLMAX</option><option value="128">128 bits</option><option value="64">64 bits</option></select>
+		<select id="family" aria-label="Category"><option value="">All categories</option></select>
+		<select id="sew" aria-label="SEW"><option value="">SEW</option><option value="8">e8</option><option value="16">e16</option><option value="32">e32</option><option value="64">e64</option></select>
+		<select id="lmul" aria-label="LMUL"><option value="">LMUL</option><option>mf2</option><option>m1</option><option>m2</option><option>m4</option><option>m8</option></select>
+		<select id="vl" aria-label="Requested VL"><option value="">AVL</option><option value="-1">VLMAX</option><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option></select>
+		<select id="policy" aria-label="Policy"><option value="">All policies</option><option>tu,mu</option><option>ta,ma</option><option>tu,ma</option><option>ta,mu</option></select>
+		<select id="mask" aria-label="Mask"><option value="">All masks</option><option value="off">Unmasked</option><option value="on">Masked</option><option value="mask55">0x55</option><option value="mask-all">All active</option><option value="mask-none">All inactive</option></select>
+		<select id="availability" aria-label="Coverage"><option value="">All results</option><option value="common">Common to selected cores</option><option value="advertised">Advertised</option><option value="readback">Verified additions</option><option value="SIGILL">Illegal instruction</option><option value="value-mismatch">Output mismatch</option><option value="no-v">No vector support</option></select>
+		<button id="reset">Reset</button>
+		<nav><a href="index.html">Home</a> · <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920">RVV</a> · <a href="index.html#compare">Compare</a> · <a href="index.html#cpu">Cores</a> · <a href="cache.html">Caches</a> · <a href="index.html#data">Data</a> · <a href="https://github.com/Kingfish404/rv64.info" rel="noopener">GitHub</a></nav>
+	</div>
+</div>
+<div class="datatables_top">
+	<label>Search <input type="search" id="search" placeholder="Instruction or #ID" autocomplete="off"></label>
+	<label>Show <select id="size" aria-label="Rows per page"><option>10</option><option>25</option><option>50</option><option selected>100</option><option>250</option><option>500</option><option value="-1">All</option></select> entries</label>
+	<label><input type="checkbox" id="hide">Hide empty rows</label>
+	<div id="exports">
+		<button id="copy" title="Copy all matching rows">Copy</button>
+		<button id="csv" title="Export all matching rows">CSV</button>
+		<button id="excel" title="Export an Excel workbook">Excel</button>
+		<button id="pdf" title="Choose Save as PDF in the print dialog">PDF</button>
+		<button id="print" title="Print all matching rows">Print</button>
+		<button id="url" title="Copy a link to this filtered table">URL</button>
+	</div>
+</div>
+<div id="notice" role="status"></div>
+<div class="frame" id="frame" tabindex="0" aria-label="Instruction measurements">
+	<table id="instrTable" class="display cell-border nowrap dataTable" aria-label="RV64 instruction measurements"><thead id="head"></thead><tbody id="body"></tbody></table>
+</div>
+<div class="bottom"><span class="dataTables_info" id="count" aria-live="polite"></span><nav class="dataTables_paginate" id="pages" aria-label="Pages"></nav></div>
+<p id="legend">Lat = cycles per dependent step. TP = cycles per operation. Pairs count as one operation. See <a href="reports/quality.md">sample quality</a>. A dash links to the <a href="index.html#cpu">reason for a missing result</a>.</p>
+</main>
+<noscript>See the <a href="reports/overview.md">Markdown tables</a> or enable JavaScript for the interactive table.</noscript>
+<dialog id="detail" aria-labelledby="title">
+	<div id="cboxContent">
+		<div id="cboxTitle"><a id="full" target="_blank" rel="noopener">Open in a new tab</a></div>
+		<button id="cboxClose" aria-label="Close" title="Close (Esc)">×</button>
+		<div id="cboxLoadedContent"><div id="detailBody" tabindex="0"></div></div>
+	</div>
+</dialog>
+<script id="dataset" type="application/json">__DATA__</script>
+<script>
+"use strict";
+__EXPORT__
+__TABLE__
+__DETAIL__
+</script>
+</body>
+</html>

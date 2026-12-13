@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rv64.info</title>
+<style>
+__STYLE__
+</style>
+<style>
+body{background:var(--rv-track);color:var(--rv-ink);font-family:var(--rv-sans)}
+#wrapper{box-shadow:0 2px 16px rgb(0 50 98 / 13%)}
+#logo h1 a,#introduction .title h2,.subpage h1,.subpage h2,#three-column .title h2{color:var(--rv-blue)}
+#logo span{color:var(--rv-navy);text-decoration:underline var(--rv-gold) .09em;text-underline-offset:.11em}
+#logo{display:flex;align-items:center;justify-content:space-between;height:100%}
+#logo .mark{margin-right:2rem;display:flex;align-items:center;gap:.7rem;color:var(--rv-blue);font-size:1.1rem;line-height:1.15}
+#logo .mark b{font-size:2.4rem;letter-spacing:-.05em;border-bottom:3px solid var(--rv-gold);padding:.3rem .25rem}
+#menu{height:auto;background:var(--rv-blue)}
+#menu li{vertical-align:middle}
+#menu a{color:white;white-space:nowrap;padding:0 1.52em}
+#menu a:hover,#menu a:focus-visible{background:var(--rv-navy);color:var(--rv-gold)}
+#menu .current_page_item a{color:var(--rv-navy);background:var(--rv-gold)}
+#menu a:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+#introduction,#three-column{color:var(--rv-ink)}
+#introduction .arrow-down,.subpage .arrow-down{border-top-color:var(--rv-blue)}
+#introduction .title .byline{color:var(--rv-muted)}
+#introduction a{color:var(--rv-teal)}
+.button{background:var(--rv-blue)}
+#introduction .button,.button:hover,.button:focus-visible{color:var(--rv-navy)!important;background:var(--rv-gold)}
+#introduction .button:hover,#introduction .button:focus-visible{color:white!important;background:var(--rv-blue)}
+#three-column{background:var(--rv-light)}
+#three-column .icon{display:flex;align-items:center;justify-content:center;color:var(--rv-blue);border-color:var(--rv-gold)}
+#three-column .icon svg{width:50%;height:50%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#three-column .title h2{font-family:var(--rv-sans)}
+#introduction .summary{display:grid;grid-template-columns:420px 1fr;align-items:center;gap:24px}
+#introduction .summary p{margin:.7em 0}
+#introduction .chart{text-align:left;color:var(--rv-ink)}
+.chart .choice{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+select{appearance:none;font:600 .92rem/1.5 var(--rv-sans);color:var(--rv-blue);border:1px solid var(--rv-muted);border-radius:3px;padding:3px 24px 3px 7px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23003262' fill='none'/%3E%3C/svg%3E") no-repeat right 7px center}
+.chart small{font-size:.875rem;display:block;margin:5px 0}
+#bars a{display:grid;grid-template-columns:72px 1fr 60px;align-items:center;gap:8px;text-decoration:none;color:var(--rv-navy);font-size:.9rem;min-height:30px}
+#bars a b{height:12px;background:linear-gradient(to right,var(--rv-blue) max(0%,calc(var(--w) - 5px)),var(--rv-gold) 0 var(--w),var(--rv-track) 0)}
+#bars a:hover b{background:linear-gradient(to right,var(--rv-teal) var(--w),var(--rv-track) 0)}
+#bars a span:last-child{text-align:right;color:var(--rv-blue);font-variant-numeric:tabular-nums}
+#three-column .title a{text-decoration:none;color:inherit}
+#three-column .title a:hover{text-decoration:underline}
+#three-column p{min-height:5.4em}
+.subpage{max-width:980px;margin:0 auto;padding:0 40px 60px;color:var(--rv-ink);min-height:520px}
+.subpage h1{text-align:center;margin:1.5em 0 .75em;text-transform:uppercase;letter-spacing:.05em}
+.subpage h2{margin-top:1.3em;font-size:1.32rem}
+.subpage a{color:var(--rv-teal)}
+.subpage li{margin:.45em 0;line-height:1.65}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem;white-space:nowrap}
+th,td{padding:9px;text-align:left;border-bottom:1px solid var(--rv-border)}
+th{background:var(--rv-blue);color:white;border-bottom:2px solid var(--rv-gold)}
+.subpage a:hover,#cpu button:hover,#cache button:hover{color:var(--rv-blue);text-decoration-color:var(--rv-gold)}
+#cpu{max-width:1144px;padding-inline:clamp(14px,2.3vw,28px)}
+#cpu tr>:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--rv-border)}
+#cpu .scroll{scrollbar-color:var(--rv-muted) var(--rv-track)}
+#cpu .scroll:focus-visible{outline-offset:0}
+#core-table td,#core-table th{padding:9px 6px;font-size:.88rem}
+#core-table code,#core-table button{font:normal .83rem/1.5 ui-monospace,Consolas,monospace}
+#cpu button{cursor:pointer;color:var(--rv-teal);background:none;border:0;padding:0;text-decoration:underline}
+#cpu button[aria-expanded=true]{font-weight:bold}
+#cpu button[data-isa]::after{content:" ▾";display:inline-block}
+#cpu button[data-isa][aria-expanded=true]::after{content:" ▴"}
+#cpu tbody tr:hover td,#cpu tbody tr.expanded td{background:var(--rv-highlight)}
+#cpu #core-tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 .8em;font-size:.94rem}
+#core-tools button{font:inherit}
+#core-tools a{margin-left:auto}
+#cpu #core-tools .pan{width:32px;border:1px solid var(--rv-muted);border-radius:3px;text-decoration:none;font-size:18px;line-height:24px}
+#cpu #core-tools .pan:disabled{color:var(--rv-muted);cursor:default;border-color:var(--rv-border)}
+#core-table td:nth-child(8),#core-table th:nth-child(8),#cpu #coverage td:not(:first-child){text-align:right}
+#cpu #coverage td:not(:first-child){padding-right:18px}
+#cpu #why th:not(:first-child){text-align:right;padding-right:18px}
+#core-details section{background:var(--rv-light);border-left:3px solid var(--rv-gold);margin-top:.6em;padding:9px 14px;line-height:1.6;font-size:.9rem}
+#core-details code{display:block;overflow-wrap:anywhere;user-select:all;margin:.3em 0;color:var(--rv-navy)}
+#cpu p{margin:.85em 0}
+#cpu .scroll+div+p{margin-top:.85em}
+#cpu td:first-child{background:white}
+pre{padding:15px;background:var(--rv-light);overflow:auto}
+code{font:normal .93rem/1.65 ui-monospace,Consolas,monospace}
+#footer,#footer a{color:var(--rv-muted);text-shadow:none}
+#footer a:hover{color:var(--rv-blue)}
+#footer{font-size:.8rem;letter-spacing:.1em}
+@media(max-width:1240px){
+	.container{width:96%}
+	#introduction{width:auto;padding:0 4% 48px}
+	#introduction .summary{grid-template-columns:40% 1fr}
+	#three-column{width:100%}
+	#three-column #tbox1,#three-column #tbox2,#three-column #tbox3{width:28%;padding:50px 2.66%}
+	#menu a{padding:0 1em}
+}
+@media(min-width:1001px) and (max-width:1120px){
+	#menu a{padding:0 .6em}
+}
+@media(max-width:1000px){
+	#menu ul{display:flex;flex-wrap:wrap;justify-content:center}
+	#menu li{flex:1 0 25%}
+	#menu li:nth-child(n+6){flex-basis:25%}
+	#menu li:nth-child(-n+5){flex-basis:20%}
+	#menu a{line-height:52px;padding:0 .35em;font-size:.95em}
+	#three-column .title h2{font-size:1.18rem}
+	#three-column .button{padding:0 1.6em}
+	#three-column .icon{width:110px;height:110px;line-height:110px;font-size:3.25rem}
+}
+@media(max-width:790px){
+	#introduction .title{padding-top:1.4em}
+	#introduction .title h2,.subpage h1{font-size:1.4em}
+	#introduction .summary{display:block}
+	#introduction .chart{margin:0 auto 20px;max-width:460px}
+	#header{margin:1em auto;height:58px}
+	#logo h1{font-size:1.65em}
+	#logo .mark{font-size:.9rem;margin-right:1rem}
+	#logo .mark b{font-size:1.6rem}
+	#three-column #tbox1,#three-column #tbox2,#three-column #tbox3{width:auto;float:none;padding:1.75em 8%}
+	#three-column p{min-height:0}
+	#three-column .icon{margin:0 auto .4em}
+	#three-column .button{margin-top:0}
+	.subpage{padding:0 4% 32px}
+}
+@media(max-width:550px){
+	#menu a{font-size:.875rem;padding:0 3px;letter-spacing:0;line-height:43px;text-transform:none}
+	#cpu table,#cpu code{font-size:clamp(.75rem,3.7vw,.9rem)}
+	#cpu td,#cpu th{padding:9px 4px}
+	#logo h1{font-size:1.38em}
+	#logo .mark div{display:none}
+	#introduction .title .byline{font-size:.8rem}
+	.chart .choice{gap:.4em}
+	select{max-width:100%;font-size:.875rem}
+	#introduction .button{padding:0 2em;margin-top:.75em}
+}
+@media(max-width:760px){#menu ul li:nth-child(n){flex-basis:33.333%}}
+__CACHE_STYLE__
+__VIS_STYLE__
+@media print{
+	#menu a,.button,th{color:var(--rv-navy)!important;background:white}
+	#wrapper{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header id="header">
+	<div id="logo" class="container">
+		<h1><a href="#home" aria-label="rv64.info homepage">rv64<span>.info</span></a></h1>
+		<div class="mark"><b>RISC-V</b><div>Instruction<br>Measurements</div></div>
+	</div>
+</header>
+<main id="wrapper" class="container">
+<nav id="menu" aria-label="Main navigation">
+	<ul>
+		<li class="current_page_item"><a href="#home">Homepage</a></li>
+		<li><a href="#method">Background</a></li>
+		<li><a href="table.html">Table</a></li>
+		<li><a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920">RVV</a></li>
+		<li><a href="#cpu">Cores</a></li>
+		<li><a href="#cache">Caches</a></li>
+		<li><a href="#data">XML File</a></li>
+		<li><a href="#compare">Compare</a></li>
+		<li><a href="#links">Links</a></li>
+	</ul>
+</nav>
+<div id="home">
+	<div id="introduction">
+		<span class="arrow-down"></span>
+		<div class="title"><h2>Instruction Latency and Throughput</h2>
+			<span class="byline">Measurements on RISC-V microarchitectures</span>
+		</div>
+		<div class="summary">
+			<div class="chart">
+				<div class="choice"><select id="pick" aria-label="Instruction"></select><select id="metric" aria-label="Metric">
+					<option value="rate">Throughput · ops/cycle</option><option value="tp">Throughput · cycles/op</option>
+					<option value="tp_ns">Throughput · ns/op</option><option value="lat">Latency · cycles</option><option value="ns">Latency · ns</option>
+				</select></div>
+				<small id="shape"></small>
+				<div id="bars" aria-live="polite"></div>
+				<small id="legend"></small>
+			</div>
+			<div>
+				<p>Compare <strong id="names"></strong> RV64 instructions across five cores on four boards. Browse the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920">RVV table</a>, explore <a href="#compare">visual comparisons</a> or check <a href="#cache">cache latency by working set size</a>.</p>
+				<p>Starts with the geometric mean across shared RV64GC instructions, sorted fastest first. Switch instructions or metrics, select a bar to inspect the underlying measurements, or view the source and raw datasets on <a href="https://github.com/Kingfish404/rv64.info" rel="noopener">GitHub</a>.</p>
+				<a class="button" href="#cpu">Measured cores</a>
+			</div>
+		</div>
+	</div>
+	<div id="three-column" class="container">
+		<span class="arrow-down"></span>
+		<div id="tbox1"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></span>
+			<div class="title"><h2><a href="#data">XML File</a></h2></div>
+			<p>Download instruction forms, operands, timing distributions and per-core throughput.</p>
+			<a href="#data" class="button">Get data</a>
+		</div>
+		<div id="tbox2"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg></span>
+			<div class="title"><h2><a href="table.html">Instruction table</a></h2></div>
+			<p>Compare latency and throughput by instruction, core and operand configuration.</p>
+			<a href="table.html" class="button">Open table</a>
+		</div>
+		<div id="tbox3"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
+			<div class="title"><h2><a href="#method">Background</a></h2></div>
+			<p>Explore dependency chains, register rotation, vector settings and sample distributions.</p>
+			<a href="#method" class="button">Learn more</a>
+		</div>
+	</div>
+</div>
+<article id="method" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>Background</h1>
+	<h2>Latency and throughput</h2>
+	<p><b>Latency (Lat)</b> measures cycles per step when each instruction consumes the preceding result. <b>Throughput (TP)</b> measures cycles per operation in a continuous stream. The reciprocal, <b>Op/c</b>, is the number of operations completed per cycle.</p>
+	<p>For example, <a href="table.html#1220">vadd.vv with four 32-bit elements</a> takes about three cycles per dependent step on both X100 and C920v2. With independent destinations, X100 sustains about one instruction per cycle and C920v2 sustains two.</p>
+	<h2>Vector length and masking</h2>
+	<p>SEW is the element width. LMUL sets the register group size. At VLMAX a vector holds VLEN × LMUL / SEW elements. Compare <a href="table.html?scope=128&amp;search=vadd.vv&amp;sew=32">128-bit operations</a> with <a href="table.html?scope=wide&amp;search=vadd.vv&amp;sew=32&amp;properties=tp,vl,lanes">full vectors</a> to see the change in elements per cycle.</p>
+	<p>Tail and mask policies determine which elements retain their previous values. The <a href="table.html?scope=config">configuration table</a> includes repeated and alternating settings, masked arithmetic, instruction pairs and parallel dependency chains.</p>
+	<h2>Reading the table</h2>
+	<p>Click an instruction for its operands and available cores. Select a number for that experiment's code, percentiles and batch results. Each configuration reports the median of its cleanest pass across two batches of two passes, with full percentiles and batch medians in the detail view. See <a href="reports/quality.md">sample quality</a> and <a href="reports/method.md">measurement details</a>.</p>
+</article>
+<article id="cpu" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>Measured cores</h1>
+	<div id="core-tools"><span>Select a core for measurements or an ISA for the full extension list.</span>
+		<button id="show-isas" aria-expanded="false" aria-controls="core-details">Show all ISAs</button>
+		<a href="data/cores.csv" download>Download CSV</a>
+		<button type="button" class="pan" id="pan-left" aria-label="Scroll columns left" aria-controls="core-table" hidden>←</button>
+		<button type="button" class="pan" id="pan-right" aria-label="Scroll columns right" aria-controls="core-table" hidden>→</button>
+	</div>
+	<div class="scroll" id="core-table" tabindex="0" role="region" aria-label="Measured cores and hardware identifiers"><table>
+		<thead><tr>
+			<th>Core</th><th>Board</th><th>Model name</th><th>MMU</th><th>ISA</th><th>VLEN</th>
+			<th aria-describedby="governor-note">Governor</th>
+			<th aria-describedby="configurations-note">Configurations</th>
+			<th>mvendorid</th><th>marchid</th><th>mimpid</th>
+		</tr></thead>
+		<tbody id="processors"></tbody>
+	</table></div>
+	<div id="core-details" aria-live="polite"></div>
+	<p><strong>Model name</strong> shows the Linux name where available. An asterisk (*) marks a name identified from <code>mvendorid</code> and <code>marchid</code>. Expand an ISA to see the full Linux string, board model and frequency limit.</p>
+	<p id="governor-note"><strong>Governor</strong> is the Linux frequency scaling policy used during measurement. The <a href="https://docs.kernel.org/admin-guide/pm/cpufreq.html#performance"><code>performance</code></a> policy requests the highest frequency allowed for each cluster.</p>
+	<p id="configurations-note"><strong>Configurations</strong> counts distinct test cases with valid results on each core. Different vector lengths, masks or operand paths count separately. Latency and throughput for the same case count once.</p>
+	<h2>Why the counts differ</h2>
+	<p>The catalog has <strong id="catalog-count"></strong> configurations. P550 runs the scalar tests. The other four cores also run RVV, with different instruction extensions. Select a count below to open the corresponding rows.</p>
+	<div class="scroll" id="why"><table>
+		<thead><tr><th>Core \ Coverage (configs)</th><th>Advertised</th><th>Verified additions</th><th>No V</th><th>Illegal instruction</th><th>Output mismatch</th></tr></thead>
+		<tbody id="coverage"></tbody>
+	</table></div>
+	<p><strong>Advertised</strong> and <strong>Verified additions</strong> sum to the measured count. We checked instructions absent from the Linux ISA list against X100 using three input pairs. Both A210 cores passed checks for carryless multiplication and half-precision arithmetic. C920v2 also passed conditional zeroing and additional floating-point instructions.</p>
+	<p>Some encodings raised an illegal-instruction exception. Eight X60 vector bit-manipulation cases produced different output bytes. The table shows a dash for each excluded result.</p>
+	<p>Compare the <a href="table.html?availability=common"><span id="common-all"></span> configurations shared by all five cores</a> or the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920&amp;availability=common"><span id="common-vector"></span> vector configurations shared by the four RVV cores</a>. <a href="data/coverage.csv" download>Download coverage</a>.</p>
+</article>
+__CACHE_BODY__
+<article id="data" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>XML and data files</h1>
+	<p id="stats"></p>
+	<div class="scroll"><table><thead><tr><th>File</th><th>Contents</th></tr></thead><tbody>
+		<tr><td><a href="data/instructions.xml" download>instructions.xml</a></td><td>Operands, assembly, latency and throughput by core</td></tr>
+		<tr><td><a href="data/instructions.sqlite" download>instructions.sqlite</a></td><td>Individual samples, counter calibration and summary statistics</td></tr>
+		<tr><td><a href="data/results.csv" download>results.csv</a></td><td>One row per configuration and core, including measurement status</td></tr>
+		<tr><td><a href="data/cores.csv" download>cores.csv</a></td><td>Core and board models, identifiers, MMU, ISA, VLEN and frequency policy</td></tr>
+		<tr><td><a href="data/coverage.csv" download>coverage.csv</a></td><td>Availability, output validation and reasons for exclusions</td></tr>
+		<tr><td><a href="data/cache-levels.csv" download>cache-levels.csv</a></td><td>Cache sizes, sets, ways, line sizes and sharing</td></tr>
+		<tr><td><a href="data/cache-latency.csv" download>cache-latency.csv</a></td><td>Dependent load timings by footprint and access pattern</td></tr>
+	</tbody></table></div>
+	<h2>XML structure</h2>
+	<p>The <code>rv64-profile</code> root contains the processors and instruction categories. Each <code>instruction</code> identifies a configuration. Its <code>operand</code> elements describe the first group of explicit operands in the throughput loop.</p>
+	<p>Each <code>architecture</code> refers to a processor by its <code>cpu</code> key. The <code>status</code> and <code>basis</code> attributes record the outcome and <a href="#cpu">coverage category</a>. A <code>measurement</code> holds the cleanest-pass median, P10 and P90 in cycles and nanoseconds. Modes <code>lat</code> and <code>tp</code> identify the dependency chain and continuous stream.</p>
+	<p>Use the <a href="table.html">table</a> to export filtered rows as CSV or Excel.</p>
+</article>
+__VIS_BODY__
+<article id="links" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>Links &amp; References</h1>
+	<h2>Project &amp; reports</h2>
+	<ul>
+		<li><a href="https://github.com/Kingfish404/rv64.info" rel="noopener">GitHub repository</a> · Source code, probes, scripts and raw datasets</li>
+		<li><a href="reports/overview.md">Measurement summary</a>, <a href="reports/method.md">methodology</a> and <a href="reports/quality.md">sample quality</a></li>
+	</ul>
+	<h2>References &amp; related work</h2>
+	<ul>
+		<li><a href="https://www.uops.info/">uops.info</a> · <a href="https://www.uops.info/table.html">Instruction table</a> · <a href="https://www.uops.info/background.html">Definitions</a> · <a href="https://www.uops.info/cache.html">Cache measurements</a></li>
+		<li>Andreas Abel and Jan Reineke, <em>uops.info: Characterizing Latency, Throughput, and Port Usage of Instructions on Intel Microarchitectures</em>, ASPLOS '19, pp. 673–686, 2019. <a href="https://doi.org/10.1145/3297858.3304062">DOI: 10.1145/3297858.3304062</a></li>
+		<li>Andreas Abel and Jan Reineke, <em>nanoBench: A Low-Overhead Tool for Running Microbenchmarks on x86 Systems</em>, ISPASS 2020, pp. 34–46, 2020. <a href="https://doi.org/10.1109/ISPASS48437.2020.00014">DOI: 10.1109/ISPASS48437.2020.00014</a></li>
+		<li><a href="https://docs.riscv.org/reference/isa/unpriv/">RISC-V Unprivileged ISA Specification</a> · <a href="https://docs.riscv.org/reference/isa/unpriv/v-st-ext">RISC-V Vector Extension</a></li>
+		<li><a href="https://github.com/camel-cdr/rvv-bench">camel-cdr/rvv-bench</a> · Community RISC-V Vector (RVV) microbenchmark suite and hardware measurements</li>
+	</ul>
+	<h2>Credits &amp; licenses</h2>
+	<ul>
+		<li><a href="https://riscv.org/wp-content/uploads/2024/12/RISC-V_Style-Guide-1.pdf#page=2">RISC-V color palette</a> · <a href="CREDITS.txt">Style credits</a> · <a href="https://creativecommons.org/licenses/by/4.0/">Data CC BY 4.0</a> · <a href="https://creativecommons.org/licenses/by/3.0/">Upstream CSS CC BY 3.0</a></li>
+	</ul>
+</article>
+</main>
+<footer id="footer"><a href="https://github.com/Kingfish404/rv64.info" rel="noopener">GitHub</a> · Styles from <a href="https://www.uops.info/">uops.info</a> · <a href="#links">Credits</a></footer>
+<script>
+"use strict";
+const data=__HOME__;
+const $=id=>document.getElementById(id),number=x=>x.toLocaleString('en');
+$('names').textContent=number(data.names);
+$('catalog-count').textContent=number(data.configurations);
+$('coverage').innerHTML=data.cpus.map(p=>'<tr><td>'+p.name+'</td>'+
+	['advertised','readback','no-v','SIGILL','value-mismatch'].map(key=>{
+		const n=data.availability[p.cpu][key]||0;
+		return '<td>'+(n?'<a href="table.html?architectures='+p.cpu+'&amp;availability='+key+'">'+number(n)+'</a>':'0')+'</td>';
+	}).join('')+'</tr>').join('');
+$('stats').textContent=number(data.configurations)+' configurations, '+number(data.total)+' measured core and configuration pairs, '+number(data.metrics)+' timing distributions and '+number(data.samples)+' accepted samples.';
+$('common-all').textContent=number(data.shared.all);
+$('common-vector').textContent=number(data.shared.vector);
+const escapeHtml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const coreTable=$('core-table'),allISA=$('show-isas');
+$('processors').innerHTML=data.cpus.map(p=>{
+	const url='table.html?architectures='+p.cpu+'&amp;hide=1';
+	return '<tr><td><a href="'+url+'">'+p.name+'</a></td><td>'+p.board+'</td><td>'+escapeHtml(p.model_name)+(p.model_source==='Linux'?'':'*')+'</td>'+
+		'<td>'+escapeHtml(p.mmu)+'</td><td><button data-isa="'+p.cpu+'" aria-label="'+p.name+' ISA details" aria-expanded="false" aria-controls="core-details">'+escapeHtml(p.isa.split('_')[0])+'</button></td>'+
+		'<td>'+(p.vlen?p.vlen+' bits':'Scalar')+'</td><td>'+p.governor+'</td><td><a href="'+url+'">'+number(p.count)+'</a></td>'+
+		[p.mvendorid,p.marchid,p.mimpid].map(value=>'<td><code>'+escapeHtml(value)+'</code></td>').join('')+'</tr>';
+}).join('');
+const expanded=new Set();
+function renderISA(){
+	for(const b of coreTable.querySelectorAll('button')){
+		const open=expanded.has(b.dataset.isa);
+		b.setAttribute('aria-expanded',String(open));
+		b.closest('tr').classList.toggle('expanded',open);
+	}
+	allISA.setAttribute('aria-expanded',String(expanded.size===data.cpus.length));
+	allISA.textContent=expanded.size===data.cpus.length?'Hide all ISAs':'Show all ISAs';
+	$('core-details').innerHTML=data.cpus.filter(p=>expanded.has(p.cpu)).map(p=>
+		'<section><b>'+p.name+' ISA</b> · '+[p.board_model,p.uarch,'Linux '+p.kernel,number(p.max_mhz)+' MHz maximum'].filter(Boolean).map(escapeHtml).join(' · ')+
+		'<code>'+escapeHtml(p.isa).replaceAll('_','_<wbr>')+'</code></section>').join('');
+	syncScroll();
+}
+coreTable.onclick=e=>{
+	const key=e.target.dataset.isa;
+	if(!key)return;
+	if(expanded.has(key))expanded.delete(key);
+	else expanded.add(key);
+	renderISA();
+};
+allISA.onclick=()=>{
+	if(expanded.size===data.cpus.length)expanded.clear();
+	else for(const p of data.cpus)expanded.add(p.cpu);
+	renderISA();
+};
+function syncScroll(){
+	const diff=coreTable.scrollWidth-coreTable.clientWidth;
+	for(const dir of ['left','right']){
+		const b=$('pan-'+dir);
+		b.hidden=diff<=1;
+		b.disabled=dir==='left'?coreTable.scrollLeft<=1:coreTable.scrollLeft>=diff-1;
+	}
+}
+for(const dir of ['left','right'])$('pan-'+dir).onclick=()=>coreTable.scrollBy({left:(dir==='left'?-1:1)*(coreTable.clientWidth-85),behavior:'smooth'});
+coreTable.onscroll=syncScroll;
+new ResizeObserver(syncScroll).observe(coreTable);
+$('pick').add(new Option('RV64GC mean (shared)','rvgc'));
+for(const [i,c] of data.rows.entries())$('pick').add(new Option(c.mnemonic+(c.variant==='mask55'?' · mask':''),String(i)));
+function plot(){
+	const sel=$('pick').value,m=$('metric').value;
+	const lat=m==='lat'||m==='ns',higher=m==='rate';
+	let items=[];
+	if(sel==='rvgc'){
+		const count=lat?data.rvgc.lat_count:data.rvgc.tp_count;
+		$('shape').textContent='Shared RV64GC geomean · '+count+' instructions · sorted';
+		$('legend').textContent=(higher?'Higher is faster':'Lower is faster')+' · RV64I/M/A/F/D/C';
+		items=data.rvgc.cores.map((entry,i)=>({
+			i,p:data.cpus[i],x:entry[m],
+			href:'table.html?scope=scalar&amp;extensions=gc,m,a,c,f,d&amp;availability=common&amp;architectures='+entry.cpu
+		}));
+	}else{
+		const c=data.rows[Number(sel)];
+		$('shape').textContent=(c.sew?'e'+c.sew+' · '+c.lmul+' · VL='+c.avl+' · '+c.policy:'RV64 · '+c.ext.toUpperCase())+' · sorted fastest first';
+		$('legend').textContent=higher?'Higher is faster':'Lower is faster';
+		items=c.data.map((d,i)=>{
+			if(!Array.isArray(d))return null;
+			const x=m==='rate'?1/d[1]:m==='tp'?d[1]:m==='tp_ns'?d[3]:m==='ns'?d[2]:d[0];
+			if(x==null)return null;
+			const p=data.cpus[i];
+			return {i,p,x,href:'table.html#'+c.id+'/'+p.cpu+'/'+(lat?'lat':'tp')};
+		}).filter(Boolean);
+	}
+	items.sort((a,b)=>(higher?b.x-a.x:a.x-b.x)||a.i-b.i);
+	const max=Math.max(...items.map(it=>it.x));
+	$('bars').innerHTML=items.map(it=>
+		'<a href="'+it.href+'"><span>'+it.p.name+'</span><b style="--w:'+(100*it.x/max)+'%"></b><span>'+it.x.toFixed(2)+'</span></a>'
+	).join('');
+}
+$('pick').onchange=()=>{
+	const sel=$('pick').value;
+	const hasLat=sel==='rvgc'||Boolean(data.rows[Number(sel)].path);
+	for(const opt of $('metric').options)opt.disabled=['lat','ns'].includes(opt.value)&&!hasLat;
+	if($('metric').selectedOptions[0].disabled)$('metric').value='rate';
+	plot();
+};
+$('metric').onchange=plot;
+__CACHE_JS__
+__VIS_JS__
+function show(){
+	const pages=['home','cpu','method','data','compare','links','cache'];
+	const hash=location.hash.slice(1)==='run'?'compare':location.hash.slice(1);
+	const id=pages.includes(hash)?hash:location.pathname.endsWith('/cache.html')?'cache':'home';
+	for(const p of pages)$(p).hidden=p!==id;
+	for(const a of document.querySelectorAll('#menu a')){
+		a.parentNode.classList.toggle('current_page_item',a.hash==='#'+id);
+		if(a.hash==='#'+id)a.setAttribute('aria-current','page');
+		else a.removeAttribute('aria-current');
+	}
+	document.title='rv64.info · '+$(id).querySelector('h1,h2').textContent;
+	if(id==='cache')drawCache();
+	if(id==='compare')drawVisuals();
+	if(id==='cpu')syncScroll();
+	window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+show();plot();
+</script>
+</body>
+</html>

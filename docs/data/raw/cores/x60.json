@@ -1,0 +1,11 @@
+{
+	"board model": "spacemit k1-x som board",
+	"isa": "rv64imafdcv_zicbom_zicboz_zicntr_zicond_zicsr_zifencei_zihintpause_zihpm_zfh_zfhmin_zca_zcd_zba_zbb_zbc_zbs_zkt_zve32f_zve32x_zve64d_zve64f_zve64x_zvfh_zvfhmin_zvkt_sscofpmf_sstc_svinval_svnapot_svpbmt",
+	"marchid": "0x8000000058000001",
+	"mimpid": "0x1000000049772200",
+	"mmu": "sv39",
+	"model name": "Spacemit(R) X60",
+	"mvendorid": "0x710",
+	"processor": "6",
+	"uarch": "spacemit,x60"
+}

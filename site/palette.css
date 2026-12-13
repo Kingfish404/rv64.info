@@ -1,0 +1,25 @@
+/* Shared by the homepage, the cache plots and both instruction table URLs.
+   https://riscv.org/wp-content/uploads/2024/12/RISC-V_Style-Guide-1.pdf#page=2 */
+:root{
+	--rv-blue:#003262;
+	--rv-gold:#fdb515;
+	--rv-navy:#011e41;
+	--rv-teal:#0a6b7c;
+	--rv-magenta:#cb007b;
+	--rv-purple:#60269e;
+	--rv-ink:#444;
+	--rv-muted:#52647a;
+	--rv-border:#cdd9e4;
+	--rv-track:#e4ebf2;
+	--rv-light:#f4f7fb;
+	--rv-highlight:#fff4d9;
+	--rv-sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+	accent-color:var(--rv-blue);
+}
+::selection{color:var(--rv-navy);background:#fdda64}
+a,a:visited{color:var(--rv-blue)}
+a:hover{color:var(--rv-teal)}
+:focus-visible,.button:focus-visible{outline:2px solid var(--rv-teal);outline-offset:2px}
+@media print{
+	:root{--rv-ink:#000;--rv-border:#bbb}
+}

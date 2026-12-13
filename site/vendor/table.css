@@ -1,0 +1,32 @@
+
+    th {
+      border-top: 1px solid #dddddd;
+      border-bottom: 1px solid #dddddd;
+      border-right: 1px solid #dddddd;
+    }
+
+    th:first-child {
+      border-left: 1px solid #dddddd;
+    }
+    [type=checkbox] {
+         vertical-align: -1px;
+    }
+    .datatables_top {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    hr {
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    body {
+        font-family:Helvetica, Arial, sans-serif;
+    }
+    td {
+        font-size: 11pt;
+    }
+    label {
+        white-space: nowrap;
+    }

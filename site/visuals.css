@@ -1,0 +1,42 @@
+#compare h1{margin:.95em 0 .5em}
+#compare .vis-lead{margin:.4em 0 1.2em;line-height:1.6}
+#compare .vis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55em 1.2em;margin:.85em 0}
+#compare .vis-controls label{display:inline-flex;align-items:center;gap:.4em;font-size:.93em;color:var(--rv-ink)}
+#compare .vis-tabs{display:inline-flex;border:1px solid var(--rv-border);border-radius:4px;overflow:hidden}
+#compare .vis-tabs button{border:0;background:white;color:var(--rv-blue);padding:5px 12px;font:600 .88rem/1.4 var(--rv-sans);cursor:pointer}
+#compare .vis-tabs button+button{border-left:1px solid var(--rv-border)}
+#compare .vis-tabs button[aria-pressed=true]{background:var(--rv-gold);color:var(--rv-navy)}
+#compare .vis-tabs button:hover:not([aria-pressed=true]){background:var(--rv-light)}
+#compare .vis-series{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em 1.2em;margin:.6em 0 .4em;font-weight:700;font-size:.9rem}
+#compare .vis-series label{display:inline-flex;align-items:center;gap:.35em;cursor:pointer;color:var(--rv-blue)}
+#compare .vis-series input{width:15px;height:15px;margin:0}
+#compare .vis-series label:has(input:not(:checked)){color:var(--rv-muted)}
+#compare .vis-series label:has(input:not(:checked)) svg{opacity:.35}
+#compare .vis-note{font-size:.88rem;color:var(--rv-muted);margin:.55em 0 1.1em;line-height:1.55}
+#compare .vis-rank{font-size:.85rem;color:var(--rv-navy);background:var(--rv-light);border-left:3px solid var(--rv-gold);padding:5px 9px;margin:.45em 0 .4em;font-variant-numeric:tabular-nums}
+#compare .vis-card{background:white;border:1px solid var(--rv-border);border-radius:4px;padding:12px 14px;margin:.6em 0 1em}
+#cat-plot{width:100%;display:block}
+#cat-plot a text{fill:var(--rv-teal);font-weight:600}
+#cat-plot a:hover text{fill:var(--rv-blue);text-decoration:underline}
+#heat-table{font-size:.88rem}
+#heat-table th,#heat-table td{padding:7px 9px}
+#heat-table th:not(:first-child),#heat-table td:not(:first-child){text-align:right}
+#heat-table th small{display:block;font-weight:400;font-size:.74rem;opacity:.88}
+#heat-table td:first-child{font-weight:600;position:sticky;left:0;background:white;z-index:1;box-shadow:1px 0 var(--rv-border)}
+#heat-table td:first-child small{display:block;font-weight:400;font-size:.76rem;color:var(--rv-muted)}
+#heat-table td a{display:block;text-decoration:none;color:inherit;font-variant-numeric:tabular-nums}
+#heat-table td a:hover{text-decoration:underline}
+#heat-table td.base{font-weight:700;color:var(--rv-navy);background:var(--rv-light)}
+#heat-table td.na{color:var(--rv-muted);text-align:center}
+#compare .vis-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:.6em 0}
+#compare .vis-card h3{margin:0 0 .45em;font-size:1.02rem;color:var(--rv-blue)}
+#lmul-plot,#chain-plot{width:100%;height:258px;display:block}
+#compare .vis-links{margin-top:1.4em;padding-top:1em;border-top:1px solid var(--rv-border);font-size:.93rem}
+@media(max-width:860px){
+	#compare .vis-split{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+	#compare .vis-controls{gap:.45em .8em}
+	#compare .vis-card{padding:10px 8px}
+	#heat-table th,#heat-table td{padding:6px 5px;font-size:.82rem}
+}

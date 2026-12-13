@@ -1,0 +1,78 @@
+<article id="compare" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>Compare Cores</h1>
+	<p class="vis-lead">Visual comparison of core differences across shared scalar and RVV 1.0 workloads. Each view ranks cores and groups from fastest to slowest (or by largest cross-core gap). Select any category, cell or curve point to inspect the underlying loop in the table.</p>
+	<h2>Category profile (geometric mean)</h2>
+	<div class="vis-controls">
+		<div class="vis-tabs" id="cat-scope" role="group" aria-label="Instruction scope">
+			<button type="button" data-scope="scalar" aria-pressed="true">Shared RV64GC (5 cores)</button>
+			<button type="button" data-scope="vector" aria-pressed="false">Shared 128-bit RVV (4 cores)</button>
+		</div>
+		<label>Metric <select id="cat-metric" aria-label="Category metric">
+			<option value="0">Throughput · ops/cycle (higher is faster)</option>
+			<option value="1">Throughput · cycles/op (lower is faster)</option>
+			<option value="2">Throughput · ns/op (lower is faster)</option>
+			<option value="3">Latency · cycles (lower is faster)</option>
+			<option value="4">Latency · ns (lower is faster)</option>
+		</select></label>
+		<label>Order <select id="cat-order" aria-label="Category order">
+			<option value="best">Fastest category first</option>
+			<option value="gap">Largest core gap first</option>
+			<option value="default">Catalog order</option>
+		</select></label>
+	</div>
+	<div class="vis-series" id="vis-series" role="group" aria-label="Cores shown in comparison charts"></div>
+	<div class="vis-card"><svg id="cat-plot" role="img" aria-label="Sorted geometric mean performance by instruction category"></svg></div>
+	<p class="vis-note" id="cat-note"></p>
+	<h2>Relative speedup matrix</h2>
+	<div class="vis-controls">
+		<label>Baseline <select id="heat-base" aria-label="Baseline core"></select></label>
+		<label>Metric <select id="heat-metric" aria-label="Heatmap metric">
+			<option value="rate">Throughput · ops/cycle</option>
+			<option value="speed">Throughput · Gop/s (wall time)</option>
+			<option value="lat">Latency · cycles</option>
+			<option value="ns">Latency · ns</option>
+		</select></label>
+		<label>Set <select id="heat-set" aria-label="Instruction subset">
+			<option value="all">Key scalar + RVV</option>
+			<option value="scalar">Scalar (RV64GC)</option>
+			<option value="vector">RVV 128-bit (e32)</option>
+		</select></label>
+		<label>Rows <select id="heat-order" aria-label="Row sort order">
+			<option value="gap">Largest gap first</option>
+			<option value="top">Highest speedup first</option>
+			<option value="default">Catalog order</option>
+		</select></label>
+	</div>
+	<div class="scroll"><table id="heat-table"></table></div>
+	<p class="vis-note" id="heat-note"></p>
+	<h2>Vector scaling &amp; parallelism (RVV e32)</h2>
+	<div class="vis-split">
+		<div class="vis-card">
+			<h3>Elements/cycle across LMUL at VLMAX</h3>
+			<div class="vis-controls">
+				<label>Op <select id="lmul-op" aria-label="LMUL scaling instruction"></select></label>
+				<label>Unit <select id="lmul-unit" aria-label="LMUL scaling unit">
+					<option value="1">Elements / cycle</option>
+					<option value="2">Billion elements / s</option>
+				</select></label>
+			</div>
+			<svg id="lmul-plot" role="img" aria-label="Elements per cycle or per second from LMUL mf2 to m8"></svg>
+			<div class="vis-rank" id="lmul-rank"></div>
+			<p class="vis-note">X60 and X100 have VLEN=256 (twice the VL of C908 and C920v2). Notice how <code>vrgather.vv</code> drops sharply at higher LMUL while <code>vadd.vv</code> and <code>vfmacc.vv</code> stay flat.</p>
+		</div>
+		<div class="vis-card">
+			<h3>Independent vadd.vv chains (e32 m1 VL=4)</h3>
+			<div class="vis-controls">
+				<label>Unit <select id="chain-unit" aria-label="Chain scaling unit">
+					<option value="0">Instructions / cycle</option>
+					<option value="1">Billion instructions / s</option>
+					<option value="2">Cycles / addition</option>
+				</select></label>
+			</div>
+			<svg id="chain-plot" role="img" aria-label="Throughput scaling across 1 to 8 independent vector addition chains"></svg>
+			<div class="vis-rank" id="chain-rank"></div>
+			<p class="vis-note">Shows how many independent dependency chains each vector pipeline needs to saturate: C908 peaks at 2 chains, X60 and X100 at 4, and C920v2 scales through 8 chains.</p>
+		</div>
+	</div>
+	<p class="vis-links"><strong>Reference loops:</strong> <a href="table.html#1220/x100/lat">X100 vadd.vv chain</a> · <a href="table.html#1220/c920/tp">C920v2 vadd.vv stream</a> · <a href="table.html?scope=config&amp;search=vsetivli">vsetivli config transitions</a> · <a href="table.html?scope=scalar&amp;search=div">Scalar division</a> · <a href="reports/method.md">Method &amp; reproduction</a></p>
+</article>

@@ -1,0 +1,33 @@
+<article id="cache" class="subpage" hidden>
+	<span class="arrow-down"></span><h1>Caches</h1>
+	<p>Follow a chain of dependent loads as the working set grows from 1 KiB to 32 MiB. Each load reads the address of the next 64-byte line. Select a point on the graph to compare the five cores.</p>
+	<div class="plot-options">
+		<label>Access <select id="pattern"><option value="random">Random</option><option value="sequential">Sequential</option></select></label>
+		<label>Latency <select id="lat-unit"><option value="cycles">Cycles per load</option><option value="ns">Nanoseconds per load</option></select></label>
+		<label>Working set <select id="footprint"></select></label>
+	</div>
+	<div id="series" role="group" aria-label="Cores on graph"></div>
+	<svg id="latency-plot" role="img" aria-label="Median load latency by working set on logarithmic axes"></svg>
+	<input type="range" id="cache-slider" min="0" max="60" step="1" value="28" aria-label="Working set on graph">
+	<div class="scroll"><table id="cache-values">
+		<thead><tr><th>Core</th><th>Working set</th><th>Cycles/load</th><th>ns/load</th><th id="cache-range">P10–P90</th><th>Batch A / B (cycles)</th><th>Samples</th></tr></thead>
+		<tbody id="latency-rows"></tbody>
+	</table></div>
+	<p class="plot-note">Both axes use logarithmic scales. The table shows the median and range across two allocations, each swept in ascending and descending order. Each sample contains 8,192 loads.</p>
+	<h2>Cache hierarchy</h2>
+	<div id="level-tabs" class="choice" role="group" aria-label="Cache hierarchy by processor"></div>
+	<div class="scroll"><table>
+		<thead><tr><th>Cache level</th><th>Size</th><th>Ways</th><th>Sets</th><th>Line size</th><th>Way size</th><th>Sharing</th><th>Probe working set</th><th>Random cycles/load</th></tr></thead>
+		<tbody id="hierarchy"></tbody>
+	</table></div>
+	<p>Linux reports the cache geometry for the measured core. Way size equals the number of sets times the line size. Latencies refer to random loads at the indicated working set. Select a working set to inspect its distribution.</p>
+	<h2>Accesses at one-way spacing</h2>
+	<p id="stride-note"></p>
+	<div class="scroll"><table id="stride-results"></table></div>
+	<p>Each row shows median cycles per load in a repeating ring. Changing the spacing changes how addresses map to cache sets. The observed transition also depends on physical page placement and traffic from other cores.</p>
+	<details><summary>All working sets for the selected core</summary>
+		<div class="scroll"><table><thead><tr><th>Working set</th><th>Random (cycles/load)</th><th>Sequential (cycles/load)</th><th>Random (ns/load)</th><th>Sequential (ns/load)</th></tr></thead>
+		<tbody id="full-curve"></tbody></table></div>
+	</details>
+	<p><a href="data/cache-levels.csv" download>Cache geometry</a> · <a href="data/cache-latency.csv" download>Latency CSV</a> · <a href="reports/caches.md">All cores</a> · <a href="reports/method.md">Method</a> · <a href="https://www.uops.info/cache.html">uops.info caches</a></p>
+</article>

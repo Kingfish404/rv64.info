@@ -1,0 +1,9 @@
+{
+	"board model": "A210 DEV configuration",
+	"isa": "rv64imafdcv_zicntr_zicsr_zifencei_zihpm_zba_zbb_zbs_sscofpmf_svpbmt",
+	"marchid": "0x80000000090c0d00",
+	"mimpid": "0x20c4000",
+	"mmu": "sv39",
+	"mvendorid": "0x5b7",
+	"processor": "6"
+}
