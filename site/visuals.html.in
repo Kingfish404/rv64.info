@@ -4,7 +4,7 @@
 	<h2>Category profile (geometric mean)</h2>
 	<div class="vis-controls">
 		<div class="vis-tabs" id="cat-scope" role="group" aria-label="Instruction scope">
-			<button type="button" data-scope="scalar" aria-pressed="true">Shared RV64GC (5 cores)</button>
+			<button type="button" data-scope="scalar" aria-pressed="true">Shared RV64GC (6 cores)</button>
 			<button type="button" data-scope="vector" aria-pressed="false">Shared 128-bit RVV (4 cores)</button>
 		</div>
 		<label>Metric <select id="cat-metric" aria-label="Category metric">

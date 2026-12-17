@@ -1,0 +1,10 @@
+{
+	"board model": "MilkV Titan V1.2",
+	"hart isa": "rv64imafdch_zicbom_zicboz_ziccrse_zicntr_zicsr_zifencei_zihpm_zaamo_zalrsc_zca_zcd_zba_zbb_zbc_zbs_zkt_svade_svvptc",
+	"isa": "rv64imafdch_zicbom_zicboz_ziccrse_zicntr_zicsr_zifencei_zihpm_zaamo_zalrsc_zca_zcd_zba_zbb_zbc_zbs_zkt_svade_svvptc",
+	"marchid": "0x8000000000413031",
+	"mimpid": "0x5510000",
+	"mmu": "sv48",
+	"mvendorid": "0x70a",
+	"processor": "7"
+}

@@ -101,12 +101,14 @@ def read_checks(label, cpu, arch):
 	return meta,data
 
 
-def evidence():
-	raw={k:read_checks(k,cpu,arch) for board in run.BOARDS.values() for k,cpu,arch in board}
+def evidence(cores=None):
+	raw={k:read_checks(k,cpu,arch) for board in run.BOARDS.values() for k,cpu,arch in board
+		if cores is None or k in cores}
 	refmeta,ref=raw["x100"]
 	assert "SIGILL" not in ref.values()
 	for k,(meta,data) in raw.items():
-		assert meta["binary"]==refmeta["binary"]
+		for key in ("manifest","probe","generator"):
+			assert meta[key]==refmeta[key],(k,key)
 		flags=defaultdict(set)
 		values=[]
 		for (i,m,vl),actual in sorted(data.items()):
@@ -120,10 +122,10 @@ def evidence():
 		yield k,meta,values,outcome
 
 
-def eligibility():
+def eligibility(cores=None):
 	rows=[]
 	count=len(kernels.cases)
-	for k,meta,_,outcome in evidence():
+	for k,meta,_,outcome in evidence(cores):
 		path=DATA/"raw/values"/(k+".tsv.gz")
 		rows.append(f'/* {sha256(path.read_bytes()).hexdigest()} */')
 		flags={"ok":1,"SIGILL":2,"value-mismatch":3}

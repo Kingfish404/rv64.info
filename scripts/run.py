@@ -20,6 +20,7 @@ BOARDS = {
 	"k3": [("x100", 6, "0x8000000058000002")],
 	"eswin": [("p550", 3, "0x8000000000000008")],
 	"a210": [("c908", 2, "0x8000000009140d00"), ("c920", 6, "0x80000000090c0d00")],
+	"titan": [("cp100", 7, "0x8000000000413031")],
 }
 REMOTE = r"""
 set -eu
@@ -56,7 +57,7 @@ cat > "$work/bench"
 chmod 700 "$work/bench"
 cpu=CPU_NUMBER
 freq=/sys/devices/system/cpu/cpu$cpu/cpufreq
-if test PERFORMANCE_FLAG = yes; then
+if test PERFORMANCE_FLAG = yes && test -d "$freq"; then
 	freq=$(readlink -f "$freq")
 	current=$(cat "$freq/scaling_governor")
 	if test "$current" != performance; then
@@ -73,11 +74,20 @@ fi
 printf 'M\tkernel\t%s\n' "$(uname -r | cut -d- -f1)"
 printf 'M\tallowed\t%s\n' "$(awk '/Cpus_allowed_list/ { print $2 }' /proc/self/status)"
 printf 'M\tload1\t%s\n' "$(cut -d' ' -f1 /proc/loadavg)"
-for field in scaling_cur_freq scaling_max_freq scaling_governor; do
-	if test -f "$freq/$field"; then
-		printf 'M\t%s\t%s\n' "$field" "$(cat "$freq/$field")"
+if test -d "$freq"; then
+	for field in scaling_cur_freq scaling_max_freq scaling_governor; do
+		if test -f "$freq/$field"; then
+			printf 'M\t%s\t%s\n' "$field" "$(cat "$freq/$field")"
+		fi
+	done
+else
+	printf 'M\tscaling_governor\tfixed\n'
+	if test -r /proc/device-tree/cpus/cpu@0/clock-frequency; then
+		hz=$(od -An -tu1 /proc/device-tree/cpus/cpu@0/clock-frequency | awk '{print (($1*256+$2)*256+$3)*256+$4}')
+		khz=$((hz / 1000))
+		printf 'M\tscaling_cur_freq\t%s\nM\tscaling_max_freq\t%s\n' "$khz" "$khz"
 	fi
-done
+fi
 if test TASK_NAME != timing; then
 	awk -v n="$cpu" '$1=="processor" {active=($3==n)} active && ($1=="marchid" || $1=="mimpid" || $1=="isa") {printf "M\t%s\t%s\n",$1,$3}' /proc/cpuinfo
 fi
@@ -91,7 +101,7 @@ if test TASK_NAME = cache; then
 	done
 fi
 taskset -c "$cpu" "$work/bench" CORE_NAME
-if test PERFORMANCE_FLAG = yes; then
+if test PERFORMANCE_FLAG = yes && test -d "$freq"; then
 	test "$(cat "$freq/scaling_governor")" = performance
 fi
 """
@@ -144,9 +154,9 @@ def collect(board, host, binary, out, provenance, performance, cores, task):
 		meta = dict(line.split("\t")[1:] for line in data.decode().splitlines() if line.startswith("M\t"))
 		assert meta["marchid"] == arch and int(meta["cpu"]) == cpu, meta
 		if task == "timing":
-			assert "base_cycles" in meta and (int(meta["vlenb"]) > 0) == (label != "p550")
+			assert "base_cycles" in meta and (int(meta["vlenb"]) > 0) == (label not in ("p550", "cp100"))
 		if performance:
-			assert meta["scaling_governor"] == "performance"
+			assert meta["scaling_governor"] in ("performance", "fixed")
 		print(label, task, meta.get("scaling_governor"), meta.get("scaling_cur_freq"), "kHz", meta.get("counter",""),
 			len(data.splitlines()), "records", data.count(b"SIGILL"), "SIGILL", flush=True)
 		tmp = out / f"{label}.part"

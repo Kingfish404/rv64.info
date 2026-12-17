@@ -122,7 +122,7 @@ function drawHeatmap(){
 		return '<tr><td>'+escapeHtml(r.label)+'<small>'+escapeHtml(r.note)+'</small></td>'+cells+'</tr>';
 	}).join('');
 	$('heat-table').innerHTML=head+'<tbody>'+body+'</tbody>';
-	$('heat-note').textContent='Speedup relative to '+data.cpus[baseIdx].name+' ('+unitLabel+'). Core columns are sorted by geometric mean speedup; teal (>1.00×) is faster and magenta (<1.00×) is slower. Hover any cell for raw values or click to open loop details.'+(baseCpu==='p550'&&subset!=='scalar'?' Raw values are shown for RVV rows where P550 has no vector unit.':'');
+	$('heat-note').textContent='Speedup relative to '+data.cpus[baseIdx].name+' ('+unitLabel+'). Core columns are sorted by geometric mean speedup; teal (>1.00×) is faster and magenta (<1.00×) is slower. Hover any cell for raw values or click to open loop details.'+(!data.cpus[baseIdx].vlen&&subset!=='scalar'?' Raw values are shown for RVV rows where '+data.cpus[baseIdx].name+' has no vector unit.':'');
 }
 function drawCurvePlot(svgId,xs,seriesList,yLabel,xLabel,lowerBetter){
 	const svg=$(svgId),width=Math.max(280,svg.clientWidth||430),height=svg.clientHeight||258;

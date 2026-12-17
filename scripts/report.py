@@ -30,9 +30,9 @@ DATA = DOCS / "data"
 REPORTS = DOCS / "reports"
 SITE = ROOT / "site"
 ORDER = list(CPUS)
-VCPUS = ORDER[:-1]
 db = sqlite3.connect(f"file:{DATA / 'instructions.sqlite'}?mode=ro", uri=True)
 db.row_factory = sqlite3.Row
+VCPUS = [r[0] for r in db.execute("SELECT cpu FROM cores WHERE vlen>0 ORDER BY rowid")]
 specs = [dict(c) for c in db.execute("SELECT * FROM cases ORDER BY id")]
 results = {(r["id"],r["cpu"]):dict(r) for r in db.execute("SELECT * FROM results")}
 index = {(c["mnemonic"],c["sew"],c["lmul"],c["avl"],c["policy"],c["variant"]):c["id"] for c in specs}
@@ -137,7 +137,7 @@ def quality():
 def render_overview(web_prefix, data_prefix, report_prefix):
 	parts = ["# RISC-V instruction latency and throughput",
 		f"**[Homepage]({web_prefix}index.html)** · [Table]({web_prefix}table.html) · [RVV]({web_prefix}table.html?scope=v&architectures=x60,x100,c908,c920) · [Compare]({web_prefix}index.html#compare) · [Cores]({web_prefix}index.html#cpu) · [Caches]({web_prefix}cache.html) · [Cache data]({report_prefix}caches.md) · [XML]({data_prefix}instructions.xml) · [SQLite]({data_prefix}instructions.sqlite) · [CSV]({data_prefix}results.csv) · [Sample quality]({report_prefix}quality.md) · [Method]({report_prefix}method.md) · [GitHub](https://github.com/Kingfish404/rv64.info)",
-		"Compare five cores on four boards. Use **Common to selected cores** to show only the configurations they share.",
+		"Compare six cores on five boards. Use **Common to selected cores** to show only the configurations they share.",
 		"## Coverage"]
 	q = db.execute("""SELECT count(*),sum(sew>0),count(lat_cycles) FROM results WHERE status='ok'""").fetchone()
 	n = db.execute("SELECT sum(n) FROM metrics").fetchone()[0]
@@ -162,14 +162,14 @@ def render_overview(web_prefix, data_prefix, report_prefix):
 		rows.append([CPUS[info["cpu"]],model,info["mmu"],"`"+info["isa"].split("_")[0]+"`",info["mvendorid"],info["marchid"],info["mimpid"]])
 	parts.append(table(["Core","Model name","MMU","ISA prefix","mvendorid","marchid","mimpid"],rows,7))
 	parts.append(f"An asterisk marks names identified by vendor and architecture ID. Expand the ISA strings in the [core table]({web_prefix}index.html#cpu) or download [cores.csv]({data_prefix}cores.csv) for the full extension lists, board models and frequency limits.")
-	parts.append("A210 cores are identified by [marchid](https://cgit.freebsd.org/src/commit/?id=c0ca5378047b429d4db72de6470e555bf936ad03). The K3 measurements use the X100 cluster. P550 contributes scalar results. Cycles/ns is the median ratio of throughput cycles to elapsed nanoseconds across configurations.")
+	parts.append("A210 cores are identified by [marchid](https://cgit.freebsd.org/src/commit/?id=c0ca5378047b429d4db72de6470e555bf936ad03). The K3 measurements use the X100 cluster. P550 and UR-CP100 contribute scalar results. Cycles/ns is the median ratio of throughput cycles to elapsed nanoseconds across configurations.")
 	parts.append("### Availability by core")
 	rows = []
 	for k in ORDER:
 		counts=dict(db.execute("SELECT basis,count(*) FROM coverage WHERE cpu=? GROUP BY basis",(k,)))
 		rows.append([CPUS[k],*[counts.get(s,0) for s in ("advertised","readback","no-v","SIGILL","value-mismatch")]])
 	parts.append(table(["Core \\ Status","Advertised","Verified additions","No V","Illegal instruction","Output mismatch"],rows))
-	parts.append(f"The measured total combines advertised configurations and those verified by comparing output bytes. P550 has scalar coverage. The [coverage CSV]({data_prefix}coverage.csv) gives the outcome of each configuration. See the [method]({report_prefix}method.md) for the input checks.")
+	parts.append(f"The measured total combines advertised configurations and those verified by comparing output bytes. P550 and UR-CP100 have scalar coverage. The [coverage CSV]({data_prefix}coverage.csv) gives the outcome of each configuration. See the [method]({report_prefix}method.md) for the input checks.")
 	parts.append("**Complete tables** · " + " · ".join(link(key, report_prefix) for key in PAGES))
 	parts.extend(["## Fixed-width operations",
 		"Each cell shows **Lat / TP** in cycles. Lat measures one dependent step. TP measures one operation in a continuous stream. Lower values are faster. The reciprocal of TP is operations per cycle. A dot marks a throughput-only test and a dash marks an unavailable measurement.",

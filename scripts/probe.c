@@ -35,6 +35,7 @@ struct delta {
 
 static sigjmp_buf recovery;
 static int pmu = -1;
+static uint64_t fixed_hz;
 static _Alignas(4096) unsigned char memory[8192];
 static char isa[2048];
 static unsigned long vlenb;
@@ -60,9 +61,29 @@ static uint64_t now(void) {
 	return (uint64_t)t.tv_sec * 1000000000UL + (uint64_t)t.tv_nsec;
 }
 
+static uint64_t read_fixed_clock(int cpu) {
+	char path[128];
+	snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq", cpu);
+	if (access(path, F_OK) == 0)
+		return 0;
+	FILE *f = fopen("/proc/device-tree/cpus/cpu@0/clock-frequency", "rb");
+	if (!f)
+		return 0;
+	unsigned char b[4];
+	bool ok = fread(b, 1, sizeof b, f) == sizeof b;
+	fclose(f);
+	if (!ok)
+		return 0;
+	uint64_t hz = ((uint64_t)b[0] << 24) | ((uint64_t)b[1] << 16) | ((uint64_t)b[2] << 8) | (uint64_t)b[3];
+	return hz >= 100000000UL ? hz : 0;
+}
+
 static struct counter read_counter(void) {
 	struct counter c = {0};
-	if (pmu < 0) {
+	if (fixed_hz) {
+		uint64_t t = now();
+		c.cycles = (t / 1000000000UL) * fixed_hz + ((t % 1000000000UL) * fixed_hz) / 1000000000UL;
+	} else if (pmu < 0) {
 		__asm__ volatile("rdcycle %0" : "=r"(c.cycles) : : "memory");
 	} else if (read(pmu, &c, sizeof c) != sizeof c) {
 		fputs("Hardware counter unavailable on selected CPU\n", stderr);
@@ -171,10 +192,13 @@ static void counters(void) {
 		pmu = -1;
 	}
 	if (pmu < 0 && !works()) {
-		fputs("No functioning hardware cycle counter\n", stderr);
-		exit(EXIT_FAILURE);
+		fixed_hz = read_fixed_clock(sched_getcpu());
+		if (!fixed_hz || !works()) {
+			fputs("No functioning hardware cycle counter\n", stderr);
+			exit(EXIT_FAILURE);
+		}
 	}
-	printf("M\tcounter\t%s\n", pmu < 0 ? "rdcycle" : "perf-user");
+	printf("M\tcounter\t%s\n", pmu >= 0 ? "perf-user" : fixed_hz ? "clock-fixed" : "rdcycle");
 	// Bring a schedutil-governed core up to its working frequency before calibration.
 	uint64_t start = now();
 	do {
@@ -184,7 +208,7 @@ static void counters(void) {
 	uint64_t min_ns = UINT64_MAX, min_c = UINT64_MAX;
 	for (unsigned i = 0; i < 101; i++) {
 		struct delta d = measure(empty, 1);
-		if (d.clean && d.cycles > 0) {
+		if (d.clean && (d.cycles > 0 || fixed_hz)) {
 			if (min_ns > d.ns)
 				min_ns = d.ns;
 			if (min_c > d.cycles)

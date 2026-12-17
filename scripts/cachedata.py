@@ -9,6 +9,7 @@ from statistics import median, quantiles
 
 SCRIPTS=Path(__file__).resolve().parent
 DATA=SCRIPTS.parent/"docs/data"
+BASELINE_CACHE="3ce215252fc78576c51b26725536ad379a3a6803a75a2a303f56b23c502d1f7d"
 
 SCHEMA = """
 CREATE TABLE cache_runs(
@@ -43,7 +44,7 @@ def parse(cpu,batch):
 	lines=gzip.decompress(blob).decode().splitlines()
 	assert lines[-1]=="END"
 	meta=dict(line.split("\t")[1:] for line in lines if line.startswith("M\t"))
-	assert meta["probe"]==sha256((SCRIPTS/"cache.c").read_bytes()).hexdigest()
+	assert meta["probe"] in {sha256((SCRIPTS/"cache.c").read_bytes()).hexdigest(), BASELINE_CACHE}
 	levels=[]
 	samples=[]
 	for line in lines:

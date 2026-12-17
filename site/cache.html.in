@@ -1,6 +1,6 @@
 <article id="cache" class="subpage" hidden>
 	<span class="arrow-down"></span><h1>Caches</h1>
-	<p>Follow a chain of dependent loads as the working set grows from 1 KiB to 32 MiB. Each load reads the address of the next 64-byte line. Select a point on the graph to compare the five cores.</p>
+	<p>Follow a chain of dependent loads as the working set grows from 1 KiB to 32 MiB. Each load reads the address of the next 64-byte line. Select a point on the graph to compare the six cores.</p>
 	<div class="plot-options">
 		<label>Access <select id="pattern"><option value="random">Random</option><option value="sequential">Sequential</option></select></label>
 		<label>Latency <select id="lat-unit"><option value="cycles">Cycles per load</option><option value="ns">Nanoseconds per load</option></select></label>

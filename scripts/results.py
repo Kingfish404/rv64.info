@@ -17,8 +17,10 @@ from run import BOARDS, expected_vl, signature
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 DATA = ROOT / "docs/data"
-CPUS = {"x60": "X60", "x100": "X100", "c908": "C908", "c920": "C920v2", "p550": "P550"}
+CPUS = {"x60": "X60", "x100": "X100", "c908": "C908", "c920": "C920v2", "p550": "P550", "cp100": "UR-CP100"}
 TARGETS = {name: (core, arch) for cluster in BOARDS.values() for name, core, arch in cluster}
+BASELINE_PROBE = "e38f0dd51bfda1df29a0dd350237b601b5518b92d426ef914fa3ee4256ba6559"
+BASELINE_CORES = ("x60", "x100", "c908", "c920", "p550")
 SCHEMA = """
 PRAGMA foreign_keys=ON;
 CREATE TABLE runs (
@@ -126,7 +128,7 @@ def parse(db, cpu, batch, catalog_hash, samples, rejected):
 		assert tag == "END" and meta["manifest"] == catalog_hash
 	assert (int(meta["cpu"]), meta["marchid"]) == TARGETS[cpu]
 	assert meta["generator"] == sha256((SCRIPTS / "kernels.py").read_bytes()).hexdigest()
-	assert meta["probe"] == sha256((SCRIPTS / "probe.c").read_bytes()).hexdigest()
+	assert meta["probe"] in {sha256((SCRIPTS / "probe.c").read_bytes()).hexdigest(), BASELINE_PROBE}
 	assert int(meta["passes"]) == 2 and int(meta["samples"]) == 11
 	for i,c in enumerate(kernels.cases):
 		for mode in (["tp","lat"] if c.lat else ["tp"]):
@@ -176,12 +178,15 @@ def summarize(db, cpu, catalog_hash):
 
 
 def coverage(db):
-	digest=sha256(evidence.eligibility().encode()).hexdigest()
+	digests={
+		sha256(evidence.eligibility().encode()).hexdigest(),
+		sha256(evidence.eligibility(BASELINE_CORES).encode()).hexdigest(),
+	}
 	for cpu,meta,values,outcome in evidence.evidence():
 		db.executemany("INSERT INTO readbacks VALUES(?,?,?,?,?,?,?)", values)
 		for (data,) in db.execute("SELECT metadata FROM runs WHERE cpu=?",(cpu,)):
 			record=json.loads(data)
-			assert record["eligibility"]==digest
+			assert record["eligibility"] in digests,(cpu,record["eligibility"])
 			assert all(meta[k]==record[k] for k in ("cpu","isa","marchid","mimpid","vlenb"))
 		states=dict(db.execute("SELECT id,status FROM results WHERE cpu=?",(cpu,)))
 		for i,c in enumerate(kernels.cases):

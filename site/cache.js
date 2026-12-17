@@ -1,6 +1,6 @@
 const cachePanel=$('cache');
 const curves={
-	x60:['blue','none'],x100:['gold','none'],c908:['teal','9 3'],c920:['magenta','3 2'],p550:['purple','10 3 2 3']
+	x60:['blue','none'],x100:['gold','none'],c908:['teal','9 3'],c920:['magenta','3 2'],p550:['purple','10 3 2 3'],cp100:['green','6 3']
 };
 const series=data.cpus.map(p=>{
 	const [color,dash]=curves[p.cpu];

@@ -178,7 +178,7 @@ __VIS_STYLE__
 				<small id="legend"></small>
 			</div>
 			<div>
-				<p>Compare <strong id="names"></strong> RV64 instructions across five cores on four boards. Browse the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920">RVV table</a>, explore <a href="#compare">visual comparisons</a> or check <a href="#cache">cache latency by working set size</a>.</p>
+				<p>Compare <strong id="names"></strong> RV64 instructions across six cores on five boards. Browse the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920">RVV table</a>, explore <a href="#compare">visual comparisons</a> or check <a href="#cache">cache latency by working set size</a>.</p>
 				<p>Starts with the geometric mean across shared RV64GC instructions, sorted fastest first. Switch instructions or metrics, select a bar to inspect the underlying measurements, or view the source and raw datasets on <a href="https://github.com/Kingfish404/rv64.info" rel="noopener">GitHub</a>.</p>
 				<a class="button" href="#cpu">Measured cores</a>
 			</div>
@@ -233,17 +233,17 @@ __VIS_STYLE__
 	</table></div>
 	<div id="core-details" aria-live="polite"></div>
 	<p><strong>Model name</strong> shows the Linux name where available. An asterisk (*) marks a name identified from <code>mvendorid</code> and <code>marchid</code>. Expand an ISA to see the full Linux string, board model and frequency limit.</p>
-	<p id="governor-note"><strong>Governor</strong> is the Linux frequency scaling policy used during measurement. The <a href="https://docs.kernel.org/admin-guide/pm/cpufreq.html#performance"><code>performance</code></a> policy requests the highest frequency allowed for each cluster.</p>
+	<p id="governor-note"><strong>Governor</strong> is the Linux frequency scaling policy used during measurement. The <a href="https://docs.kernel.org/admin-guide/pm/cpufreq.html#performance"><code>performance</code></a> policy requests the highest frequency allowed for each cluster; <code>fixed</code> marks a fixed-frequency core without dynamic CPUFreq scaling.</p>
 	<p id="configurations-note"><strong>Configurations</strong> counts distinct test cases with valid results on each core. Different vector lengths, masks or operand paths count separately. Latency and throughput for the same case count once.</p>
 	<h2>Why the counts differ</h2>
-	<p>The catalog has <strong id="catalog-count"></strong> configurations. P550 runs the scalar tests. The other four cores also run RVV, with different instruction extensions. Select a count below to open the corresponding rows.</p>
+	<p>The catalog has <strong id="catalog-count"></strong> configurations. P550 and UR-CP100 run the scalar tests. The other four cores also run RVV, with different instruction extensions. Select a count below to open the corresponding rows.</p>
 	<div class="scroll" id="why"><table>
 		<thead><tr><th>Core \ Coverage (configs)</th><th>Advertised</th><th>Verified additions</th><th>No V</th><th>Illegal instruction</th><th>Output mismatch</th></tr></thead>
 		<tbody id="coverage"></tbody>
 	</table></div>
 	<p><strong>Advertised</strong> and <strong>Verified additions</strong> sum to the measured count. We checked instructions absent from the Linux ISA list against X100 using three input pairs. Both A210 cores passed checks for carryless multiplication and half-precision arithmetic. C920v2 also passed conditional zeroing and additional floating-point instructions.</p>
 	<p>Some encodings raised an illegal-instruction exception. Eight X60 vector bit-manipulation cases produced different output bytes. The table shows a dash for each excluded result.</p>
-	<p>Compare the <a href="table.html?availability=common"><span id="common-all"></span> configurations shared by all five cores</a> or the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920&amp;availability=common"><span id="common-vector"></span> vector configurations shared by the four RVV cores</a>. <a href="data/coverage.csv" download>Download coverage</a>.</p>
+	<p>Compare the <a href="table.html?availability=common"><span id="common-all"></span> configurations shared by all six cores</a> or the <a href="table.html?scope=v&amp;architectures=x60,x100,c908,c920&amp;availability=common"><span id="common-vector"></span> vector configurations shared by the four RVV cores</a>. <a href="data/coverage.csv" download>Download coverage</a>.</p>
 </article>
 __CACHE_BODY__
 <article id="data" class="subpage" hidden>

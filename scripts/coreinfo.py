@@ -10,11 +10,12 @@ from run import BOARDS
 
 DATA = Path(__file__).resolve().parent.parent / "docs/data"
 
-NAMES = {"k1":"K1", "k3":"K3", "a210":"A210", "eswin":"EIC7700"}
+NAMES = {"k1":"K1", "k3":"K3", "a210":"A210", "eswin":"EIC7700", "titan":"Titan"}
 MODELS = {
 	("0x5b7","0x8000000009140d00"):"XuanTie C908",
 	("0x5b7","0x80000000090c0d00"):"XuanTie C920v2",
 	("0x489","0x8000000000000008"):"SiFive P550",
+	("0x70a","0x8000000000413031"):"UltraRISC UR-CP100",
 }
 FIELDS = {"processor","model name","mmu","isa","mvendorid","marchid","mimpid","uarch","hart isa"}
 REMOTE = r"""

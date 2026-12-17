@@ -24,7 +24,8 @@ struct sample {
 	uint64_t cycles, ns;
 	bool valid;
 };
-static int pmu;
+static int pmu = -1;
+static uint64_t fixed_hz;
 static uint64_t overhead_c, overhead_t;
 static struct node *pool;
 static unsigned order[LIMIT / LINE];
@@ -56,8 +57,32 @@ static long switches(void) {
 	return r.ru_nvcsw + r.ru_nivcsw;
 }
 
+static uint64_t read_fixed_clock(int cpu) {
+	char path[128];
+	snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq", cpu);
+	if (access(path, F_OK) == 0)
+		return 0;
+	FILE *f = fopen("/proc/device-tree/cpus/cpu@0/clock-frequency", "rb");
+	if (!f)
+		return 0;
+	unsigned char b[4];
+	bool ok = fread(b, 1, sizeof b, f) == sizeof b;
+	fclose(f);
+	if (!ok)
+		return 0;
+	uint64_t hz = ((uint64_t)b[0] << 24) | ((uint64_t)b[1] << 16) | ((uint64_t)b[2] << 8) | (uint64_t)b[3];
+	return hz >= 100000000UL ? hz : 0;
+}
+
 static struct counts ticks(void) {
-	struct counts c;
+	struct counts c = {0};
+	if (fixed_hz) {
+		uint64_t t = now();
+		c.cycles = (t / 1000000000UL) * fixed_hz + ((t % 1000000000UL) * fixed_hz) / 1000000000UL;
+		c.enabled = t;
+		c.running = t;
+		return c;
+	}
 	if (read(pmu, &c, sizeof c) != sizeof c)
 		fail("read cycles");
 	return c;
@@ -82,7 +107,7 @@ static struct sample measure(struct node **cursor, unsigned groups) {
 	*cursor = walk(*cursor, groups);
 	struct counts b = ticks();
 	uint64_t elapsed = now() - start;
-	bool clean = before == switches() && b.enabled > a.enabled && b.running - a.running == b.enabled - a.enabled;
+	bool clean = before == switches() && (fixed_hz || (b.enabled > a.enabled && b.running - a.running == b.enabled - a.enabled));
 	return (struct sample){b.cycles - a.cycles, elapsed, clean};
 }
 
@@ -93,8 +118,11 @@ static void calibrate(void) {
 		.read_format = PERF_FORMAT_TOTAL_TIME_ENABLED | PERF_FORMAT_TOTAL_TIME_RUNNING,
 	};
 	pmu = (int)syscall(SYS_perf_event_open, &attr, 0, -1, -1, 0);
-	if (pmu < 0)
-		fail("performance counter");
+	if (pmu < 0) {
+		fixed_hz = read_fixed_clock(sched_getcpu());
+		if (!fixed_hz)
+			fail("performance counter");
+	}
 	pool->next = pool;
 	struct node *cursor = pool;
 	uint64_t start = now();
@@ -112,7 +140,8 @@ static void calibrate(void) {
 	}
 	if (overhead_c == UINT64_MAX || overhead_t == UINT64_MAX)
 		fail("calibration");
-	printf("M\tbase_cycles\t%lu\nM\tbase_ns\t%lu\nM\tcounter\tperf-user\n", overhead_c, overhead_t);
+	printf("M\tbase_cycles\t%lu\nM\tbase_ns\t%lu\nM\tcounter\t%s\n",
+		overhead_c, overhead_t, fixed_hz ? "clock-fixed" : "perf-user");
 }
 
 static void sweep(unsigned pass, const char *pattern, unsigned n, unsigned stride, bool shuffle) {
@@ -188,7 +217,8 @@ int main(void) {
 		}
 		fflush(stdout);
 	}
-	close(pmu);
+	if (pmu >= 0)
+		close(pmu);
 	munmap(pool, LIMIT);
 	puts("END");
 	return 0;
