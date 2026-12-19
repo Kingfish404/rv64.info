@@ -151,16 +151,16 @@ def render_overview(web_prefix, data_prefix, report_prefix):
 		rr = [r for (_,cpu),r in results.items() if cpu==k and r["status"]=="ok"]
 		freq = median(r["rt_cycles"]/r["rt_ns"] for r in rr)
 		vec = sum(int(r["sew"]>0) for r in rr)
-		rows.append([info["board"],CPUS[k],info["vlen"] or "—",info["governor"],info["configurations"],
+		rows.append([info["board"],CPUS[k],info["vlen"] or "—",info["max_mhz"],info["governor"],info["configurations"],
 			f"{freq:.2f}",len(rr)-vec,vec,sum(r["lat_cycles"] is not None for r in rr)])
-	parts.append(table(["Board","Core","VLEN (bits)","Governor","Configurations","Cycles/ns","Scalar","Vector","With latency"],rows,2))
-	parts.append("**Governor** identifies the Linux frequency scaling policy during measurement. **Configurations** counts distinct cases with valid results on that core. Each case counts once across latency and throughput tests.")
+	parts.append(table(["Board","Core","VLEN (bits)","Freq (MHz)","Governor","Configurations","Cycles/ns","Scalar","Vector","With latency"],rows,2))
+	parts.append("**Freq (MHz)** is the Linux CPUFreq ceiling or fixed device-tree clock. **Governor** identifies the Linux frequency scaling policy during measurement. **Configurations** counts distinct cases with valid results on that core. Each case counts once across latency and throughput tests.")
 	parts.append("### Measured cores")
 	rows=[]
 	for info in db.execute("SELECT * FROM cores ORDER BY rowid"):
 		model=info["model_name"]+(" \\*" if info["model_source"]!="Linux" else "")
-		rows.append([CPUS[info["cpu"]],model,info["mmu"],"`"+info["isa"].split("_")[0]+"`",info["mvendorid"],info["marchid"],info["mimpid"]])
-	parts.append(table(["Core","Model name","MMU","ISA prefix","mvendorid","marchid","mimpid"],rows,7))
+		rows.append([CPUS[info["cpu"]],model,info["mmu"],"`"+info["isa"].split("_")[0]+"`",info["mvendorid"],info["marchid"],info["mimpid"],info["max_mhz"]])
+	parts.append(table(["Core","Model name","MMU","ISA prefix","mvendorid","marchid","mimpid","Freq (MHz)"],rows,7))
 	parts.append(f"An asterisk marks names identified by vendor and architecture ID. Expand the ISA strings in the [core table]({web_prefix}index.html#cpu) or download [cores.csv]({data_prefix}cores.csv) for the full extension lists, board models and frequency limits.")
 	parts.append("A210 cores are identified by [marchid](https://cgit.freebsd.org/src/commit/?id=c0ca5378047b429d4db72de6470e555bf936ad03). The K3 measurements use the X100 cluster. P550 and UR-CP100 contribute scalar results. Cycles/ns is the median ratio of throughput cycles to elapsed nanoseconds across configurations.")
 	parts.append("### Availability by core")

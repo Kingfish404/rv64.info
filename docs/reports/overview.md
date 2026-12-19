@@ -8,27 +8,27 @@ Compare six cores on five boards. Use **Common to selected cores** to show only 
 
 The catalog contains **635 instruction mnemonics**, including **389 vector mnemonics**. The 2,224 configurations cover operand paths, masks, VL, LMUL, pairs and control loops. Across all cores there are 9,133 measured configurations, including 7,550 vector results and 5,517 dependency chains, based on 644,476 accepted samples.
 
-| Board | Core | VLEN (bits) | Governor | Configurations | Cycles/ns | Scalar | Vector | With latency |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| K1 | X60 | 256 | performance | 2144 | 1.59 | 274 | 1870 | 1299 |
-| K3 | X100 | 256 | performance | 2224 | 2.40 | 284 | 1940 | 1365 |
-| A210 | C908 | 128 | performance | 2140 | 1.89 | 270 | 1870 | 1295 |
-| A210 | C920v2 | 128 | performance | 2154 | 1.90 | 284 | 1870 | 1299 |
-| EIC7700 | P550 | — | performance | 230 | 1.79 | 230 | 0 | 124 |
-| Titan | UR-CP100 | — | fixed | 241 | 2.00 | 241 | 0 | 135 |
+| Board | Core | VLEN (bits) | Freq (MHz) | Governor | Configurations | Cycles/ns | Scalar | Vector | With latency |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| K1 | X60 | 256 | 1600 | performance | 2144 | 1.59 | 274 | 1870 | 1299 |
+| K3 | X100 | 256 | 2400 | performance | 2224 | 2.40 | 284 | 1940 | 1365 |
+| A210 | C908 | 128 | 1896 | performance | 2140 | 1.89 | 270 | 1870 | 1295 |
+| A210 | C920v2 | 128 | 1896 | performance | 2154 | 1.90 | 284 | 1870 | 1299 |
+| EIC7700 | P550 | — | 1800 | performance | 230 | 1.79 | 230 | 0 | 124 |
+| Titan | UR-CP100 | — | 2000 | fixed | 241 | 2.00 | 241 | 0 | 135 |
 
-**Governor** identifies the Linux frequency scaling policy during measurement. **Configurations** counts distinct cases with valid results on that core. Each case counts once across latency and throughput tests.
+**Freq (MHz)** is the Linux CPUFreq ceiling or fixed device-tree clock. **Governor** identifies the Linux frequency scaling policy during measurement. **Configurations** counts distinct cases with valid results on that core. Each case counts once across latency and throughput tests.
 
 ### Measured cores
 
-| Core | Model name | MMU | ISA prefix | mvendorid | marchid | mimpid |
-| --- | --- | --- | --- | --- | --- | --- |
-| X60 | Spacemit(R) X60 | sv39 | `rv64imafdcv` | 0x710 | 0x8000000058000001 | 0x1000000049772200 |
-| X100 | Spacemit(R) X100 | sv39 | `rv64imafdcvh` | 0x710 | 0x8000000058000002 | 0x33d8a600 |
-| C908 | XuanTie C908 \* | sv39 | `rv64imafdcv` | 0x5b7 | 0x8000000009140d00 | 0x100d000 |
-| C920v2 | XuanTie C920v2 \* | sv39 | `rv64imafdcv` | 0x5b7 | 0x80000000090c0d00 | 0x20c4000 |
-| P550 | SiFive P550 \* | sv48 | `rv64imafdch` | 0x489 | 0x8000000000000008 | 0x6220425 |
-| UR-CP100 | UltraRISC UR-CP100 \* | sv48 | `rv64imafdch` | 0x70a | 0x8000000000413031 | 0x5510000 |
+| Core | Model name | MMU | ISA prefix | mvendorid | marchid | mimpid | Freq (MHz) |
+| --- | --- | --- | --- | --- | --- | --- | ---: |
+| X60 | Spacemit(R) X60 | sv39 | `rv64imafdcv` | 0x710 | 0x8000000058000001 | 0x1000000049772200 | 1600 |
+| X100 | Spacemit(R) X100 | sv39 | `rv64imafdcvh` | 0x710 | 0x8000000058000002 | 0x33d8a600 | 2400 |
+| C908 | XuanTie C908 \* | sv39 | `rv64imafdcv` | 0x5b7 | 0x8000000009140d00 | 0x100d000 | 1896 |
+| C920v2 | XuanTie C920v2 \* | sv39 | `rv64imafdcv` | 0x5b7 | 0x80000000090c0d00 | 0x20c4000 | 1896 |
+| P550 | SiFive P550 \* | sv48 | `rv64imafdch` | 0x489 | 0x8000000000000008 | 0x6220425 | 1800 |
+| UR-CP100 | UltraRISC UR-CP100 \* | sv48 | `rv64imafdch` | 0x70a | 0x8000000000413031 | 0x5510000 | 2000 |
 
 An asterisk marks names identified by vendor and architecture ID. Expand the ISA strings in the [core table](../index.html#cpu) or download [cores.csv](../data/cores.csv) for the full extension lists, board models and frequency limits.
 

@@ -580,7 +580,7 @@ function update(){
 	columns=[];
 	let top='',mid='',last='';
 	for(const p of processors.filter(p=>cpuSet.includes(p.cpu))){
-		const hw=p.board+' · '+(p.vlen?'VLEN '+p.vlen:'Scalar');
+		const hw=p.board+' · '+(p.max_mhz/1000).toFixed(2)+' GHz · '+(p.vlen?'VLEN '+p.vlen:'Scalar');
 		top+='<th scope="colgroup" colspan="'+props.length+'" title="'+hw+'">'+p.name+'</th>';
 		mid+='<th scope="colgroup" colspan="'+props.length+'" class="sub">'+hw+'</th>';
 		for(const key of props){

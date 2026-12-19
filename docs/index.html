@@ -810,7 +810,7 @@ th{background:var(--rv-blue);color:white;border-bottom:2px solid var(--rv-gold)}
 #core-tools a{margin-left:auto}
 #cpu #core-tools .pan{width:32px;border:1px solid var(--rv-muted);border-radius:3px;text-decoration:none;font-size:18px;line-height:24px}
 #cpu #core-tools .pan:disabled{color:var(--rv-muted);cursor:default;border-color:var(--rv-border)}
-#core-table td:nth-child(8),#core-table th:nth-child(8),#cpu #coverage td:not(:first-child){text-align:right}
+#core-table td:nth-child(7),#core-table th:nth-child(7),#core-table td:nth-child(9),#core-table th:nth-child(9),#cpu #coverage td:not(:first-child){text-align:right}
 #cpu #coverage td:not(:first-child){padding-right:18px}
 #cpu #why th:not(:first-child){text-align:right;padding-right:18px}
 #core-details section{background:var(--rv-light);border-left:3px solid var(--rv-gold);margin-top:.6em;padding:9px 14px;line-height:1.6;font-size:.9rem}
@@ -1034,6 +1034,7 @@ code{font:normal .93rem/1.65 ui-monospace,Consolas,monospace}
 	<div class="scroll" id="core-table" tabindex="0" role="region" aria-label="Measured cores and hardware identifiers"><table>
 		<thead><tr>
 			<th>Core</th><th>Board</th><th>Model name</th><th>MMU</th><th>ISA</th><th>VLEN</th>
+			<th aria-describedby="freq-note">Freq (MHz)</th>
 			<th aria-describedby="governor-note">Governor</th>
 			<th aria-describedby="configurations-note">Configurations</th>
 			<th>mvendorid</th><th>marchid</th><th>mimpid</th>
@@ -1041,7 +1042,8 @@ code{font:normal .93rem/1.65 ui-monospace,Consolas,monospace}
 		<tbody id="processors"></tbody>
 	</table></div>
 	<div id="core-details" aria-live="polite"></div>
-	<p><strong>Model name</strong> shows the Linux name where available. An asterisk (*) marks a name identified from <code>mvendorid</code> and <code>marchid</code>. Expand an ISA to see the full Linux string, board model and frequency limit.</p>
+	<p><strong>Model name</strong> shows the Linux name where available. An asterisk (*) marks a name identified from <code>mvendorid</code> and <code>marchid</code>. Expand an ISA to see the full Linux string, board model and kernel version.</p>
+	<p id="freq-note"><strong>Freq (MHz)</strong> is the Linux CPUFreq policy ceiling or fixed device-tree clock frequency during measurement.</p>
 	<p id="governor-note"><strong>Governor</strong> is the Linux frequency scaling policy used during measurement. The <a href="https://docs.kernel.org/admin-guide/pm/cpufreq.html#performance"><code>performance</code></a> policy requests the highest frequency allowed for each cluster; <code>fixed</code> marks a fixed-frequency core without dynamic CPUFreq scaling.</p>
 	<p id="configurations-note"><strong>Configurations</strong> counts distinct test cases with valid results on each core. Different vector lengths, masks or operand paths count separately. Latency and throughput for the same case count once.</p>
 	<h2>Why the counts differ</h2>
@@ -1224,7 +1226,7 @@ $('processors').innerHTML=data.cpus.map(p=>{
 	const url='table.html?architectures='+p.cpu+'&amp;hide=1';
 	return '<tr><td><a href="'+url+'">'+p.name+'</a></td><td>'+p.board+'</td><td>'+escapeHtml(p.model_name)+(p.model_source==='Linux'?'':'*')+'</td>'+
 		'<td>'+escapeHtml(p.mmu)+'</td><td><button data-isa="'+p.cpu+'" aria-label="'+p.name+' ISA details" aria-expanded="false" aria-controls="core-details">'+escapeHtml(p.isa.split('_')[0])+'</button></td>'+
-		'<td>'+(p.vlen?p.vlen+' bits':'Scalar')+'</td><td>'+p.governor+'</td><td><a href="'+url+'">'+number(p.count)+'</a></td>'+
+		'<td>'+(p.vlen?p.vlen+' bits':'Scalar')+'</td><td title="'+(p.max_mhz/1000).toFixed(3)+' GHz">'+number(p.max_mhz)+'</td><td>'+p.governor+'</td><td><a href="'+url+'">'+number(p.count)+'</a></td>'+
 		[p.mvendorid,p.marchid,p.mimpid].map(value=>'<td><code>'+escapeHtml(value)+'</code></td>').join('')+'</tr>';
 }).join('');
 const expanded=new Set();
